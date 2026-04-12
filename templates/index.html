@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Summarizer</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 900px;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 42px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 18px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .helper-text {
+      margin-top: -8px;
+      margin-bottom: 18px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .button-row {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    button {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: #43a047;
+    }
+
+    button:disabled {
+      background-color: #9e9e9e;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #4caf50;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .error {
+      margin-top: 24px;
+      padding: 14px;
+      border-radius: 8px;
+      background-color: #fdecea;
+      color: #b71c1c;
+      white-space: pre-wrap;
+    }
+
+    .summary-box {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 8px;
+      background-color: #f9fafb;
+      border: 1px solid #e0e0e0;
+    }
+
+    .summary-text {
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="container">
+
+      <h1>YouTube Summarizer</h1>
+
+      <form action="/summarize" method="post">
+        <label>YouTube Link</label>
+        <input
+          type="text"
+          name="youtube_link"
+          placeholder="Enter YouTube link"
+          value="{{ youtube_link or '' }}"
+          required
+        />
+        <div class="helper-text">
+          Use a public YouTube video or one owned by your Google account.
+        </div>
+
+        <label>Model</label>
+        <select name="model">
+          <option value="gemini-2.5-flash" {% if selected_model == "gemini-2.5-flash" %}selected{% endif %}>
+            Gemini 2.5 Flash
+          </option>
+          <option value="gemini-2.5-flash-lite" {% if selected_model == "gemini-2.5-flash-lite" %}selected{% endif %}>
+            Gemini 2.5 Flash Lite
+          </option>
+        </select>
+
+        <label>Additional Prompt</label>
+        <textarea name="additional_prompt"
+          placeholder="Explain simply, give bullet points, etc."
+        >{{ additional_prompt or '' }}</textarea>
+
+        <div class="button-row">
+          <button id="submitBtn" type="submit">Summarize</button>
+        </div>
+
+        <!-- Loading UI -->
+        <div id="loading" class="loading">
+          <div class="spinner"></div>
+          <p id="loadingText">Analyzing video...</p>
+        </div>
+
+      </form>
+
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+
+      {% if summary %}
+      <div class="summary-box">
+        <h2>Summary</h2>
+        <div class="summary-text">{{ summary }}</div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- JS -->
+<script>
+  const form = document.querySelector("form");
+  const loading = document.getElementById("loading");
+  const button = document.getElementById("submitBtn");
+  const loadingText = document.getElementById("loadingText");
+
+  const messages = [
+    "Analyzing video...",
+    "Extracting key insights...",
+    "Generating summary..."
+  ];
+
+  let i = 0;
+  let intervalId = null;
+
+  form.addEventListener("submit", function () {
+    loading.style.display = "block";
+    button.disabled = true;
+    button.innerText = "Summarizing...";
+
+    if (!intervalId) {
+      intervalId = setInterval(() => {
+        loadingText.innerText = messages[i % messages.length];
+        i++;
+      }, 2000);
+    }
+  });
+
+  // Clean up if page reloads
+  window.addEventListener("beforeunload", () => {
+    if (intervalId) {
+      clearInterval(intervalId);
+    }
+  });
+</script>
+
+</body>
+</html>
