@@ -2,7 +2,7 @@
 https://codelabs.developers.google.com/devsite/codelabs/build-youtube-summarizer
 
 # Architecture:
-![Architecture](/img/Architecture.png)
+![Architecture](/img/Architecture.jpeg)
 # Works with:
 - Gemini-2.5-flash
 - Gemini-2.5-flash-lite
